@@ -42,7 +42,9 @@ st.markdown("""
 [data-testid="stMetric"] {background: linear-gradient(145deg,#131c31,#0f172a); border: 1px solid #1e293b;
   border-radius: 16px; padding: 16px 18px; box-shadow: 0 4px 18px rgba(0,0,0,.25);}
 [data-testid="stMetricLabel"] p {color:#94a3b8; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em;}
-[data-testid="stMetricValue"] {font-size: 1.9rem; font-weight: 700; color: #f8fafc;}
+[data-testid="stMetricValue"] {font-size: clamp(1.25rem, 1.55vw, 1.9rem); font-weight: 700; color: #f8fafc;}
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] *, [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.2;}
 .hero {background: radial-gradient(circle at 10% 20%, rgba(245,158,11,.25), transparent 40%),
   radial-gradient(circle at 90% 10%, rgba(59,130,246,.30), transparent 45%), linear-gradient(135deg,#0f172a,#131c31);
   border:1px solid #1e293b; border-radius: 22px; padding: 28px 32px; margin-bottom: 18px;}

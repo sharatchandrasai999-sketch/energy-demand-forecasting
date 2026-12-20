@@ -1,6 +1,5 @@
 .venv/
 __pycache__/
-data/raw/weather_*.csv
 *.duckdb.wal
 .pytest_cache/
 .streamlit/secrets.toml

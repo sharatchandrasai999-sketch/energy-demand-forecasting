@@ -354,6 +354,15 @@ def _show_steps(steps):
                 st.dataframe(s["frame"], hide_index=True, width="stretch")
 
 
+def _tidy_dates(df: pd.DataFrame) -> pd.DataFrame:
+    """Show midnight-only timestamps as plain dates (2006-08-02 instead of 2006-08-02 00:00:00)."""
+    df = df.copy()
+    for c in df.columns:
+        if pd.api.types.is_datetime64_any_dtype(df[c]) and (df[c].dropna().dt.normalize() == df[c].dropna()).all():
+            df[c] = df[c].dt.date
+    return df
+
+
 def render(ctx):
     meta, adv = ctx["meta"], ctx["adv"]
     client = get_client()
@@ -379,7 +388,7 @@ def render(ctx):
                     "`app/analyst.py` and turns on when an `ANTHROPIC_API_KEY` secret is added.")
             q = st.selectbox("Preset question", list(PRESET_SQL), key="ai_preset")
             st.code(PRESET_SQL[q], language="sql")
-            st.dataframe(run_sql(PRESET_SQL[q]), hide_index=True, width="stretch")
+            st.dataframe(_tidy_dates(run_sql(PRESET_SQL[q])), hide_index=True, width="stretch")
         else:
             for msg in ss.ai_chat:
                 with st.chat_message(msg["role"], avatar="🧑" if msg["role"] == "user" else "⚡"):
