@@ -6,6 +6,7 @@
 ![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://predicting-the-grid.streamlit.app)
 
 **Can weather and the calendar tell a power grid how much electricity a region will need next week?**
 
@@ -17,7 +18,7 @@ that is off by **2.3% on average** on data it never saw. That is **79% less erro
 | | Link |
 |---|---|
 | 🌐 **Story website** (start here, 3-minute read) | [energy story site](https://energy-usage-forecasting-from-raw-data-to-a9u4mzn686.openbot.site) |
-| 📊 **Live dashboard** (interactive, with the AI analyst tab) | LIVE_APP_LINK |
+| 📊 **Live dashboard** (interactive, with the AI analyst tab) | [predicting-the-grid.streamlit.app](https://predicting-the-grid.streamlit.app) |
 | 💻 **Code** | this repository |
 
 ![Story website](docs/screenshots/story_site.png)

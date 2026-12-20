@@ -1,7 +1,7 @@
 /* Predicting the Grid: story site logic. All numbers come from data/*.json (exported by src/export_site_data.py). */
 (async () => {
   // Fill these in after deploying, and the buttons in the last chapter appear automatically.
-  const LINKS = { app: "", github: "" };
+  const LINKS = { app: "https://predicting-the-grid.streamlit.app", github: "https://github.com/sharatchandrasai999-sketch/energy-demand-forecasting" };
 
   const C = window.Charts, { parseT, fmtDate, fmtNum, H, D, MON, DOW } = C;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
