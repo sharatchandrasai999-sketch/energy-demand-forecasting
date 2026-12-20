@@ -1,0 +1,82 @@
+{
+  "backtest_by_year": {
+    "2008": {
+      "model": 2.08,
+      "naive": 8.54
+    },
+    "2009": {
+      "model": 2.74,
+      "naive": 7.46
+    },
+    "2010": {
+      "model": 2.32,
+      "naive": 9.32
+    },
+    "2011": {
+      "model": 2.19,
+      "naive": 8.53
+    },
+    "2012": {
+      "model": 2.48,
+      "naive": 8.6
+    },
+    "2013": {
+      "model": 2.37,
+      "naive": 10.13
+    },
+    "2014": {
+      "model": 2.22,
+      "naive": 9.19
+    },
+    "2015": {
+      "model": 2.2,
+      "naive": 10.12
+    },
+    "2016": {
+      "model": 2.33,
+      "naive": 10.24
+    },
+    "2017": {
+      "model": 2.15,
+      "naive": 10.92
+    },
+    "2018": {
+      "model": 2.37,
+      "naive": 11.11
+    }
+  },
+  "backtest_overall_mape": 2.31,
+  "interval_raw_coverage_calib_pct": 58.7,
+  "interval_widen_mw": 420.0,
+  "interval_coverage_pct": 75.4,
+  "interval_avg_width_mw": 2670.0,
+  "error_by_temp": {
+    "< 0": 2.23,
+    "0-10": 2.24,
+    "10-20": 1.96,
+    "20-25": 2.49,
+    "25-30": 2.85,
+    "> 30": 2.73
+  },
+  "error_by_daytype": {
+    "Weekday": 2.2,
+    "Weekend": 2.42,
+    "Holiday": 2.49
+  },
+  "error_worst_month": 7,
+  "error_best_month": 12,
+  "unusual_days_count": 34,
+  "unusual_threshold_pct": 6.9,
+  "sensitivity_mw_per_degC": {
+    "Autumn": 313.0,
+    "Spring": -33.0,
+    "Summer": 1363.0,
+    "Winter": -558.0
+  },
+  "summer_peak_mw_per_degC": 1865.0,
+  "misforecast_twh_per_year": {
+    "naive": 30.8,
+    "linear": 17.3,
+    "gradient_boosting": 6.3
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "test_period": [
+    "2017-01-01 00:00:00",
+    "2018-08-03 00:00:00"
+  ],
+  "alert_mw": 49400,
+  "validation": {
+    "linear": {
+      "MAE_MW": 1935.0737474369123,
+      "MAPE_pct": 6.212926617222822,
+      "RMSE_MW": 2496.3372721957776
+    },
+    "gradient_boosting": {
+      "MAE_MW": 758.1242201059792,
+      "MAPE_pct": 2.3971075795845764,
+      "RMSE_MW": 1007.5260720946663
+    },
+    "naive_last_week": {
+      "MAE_MW": 3312.2718308253534,
+      "MAPE_pct": 10.181771366100778,
+      "RMSE_MW": 4524.065705287331
+    }
+  },
+  "test": {
+    "naive_last_week": {
+      "MAE_MW": 3511.18,
+      "MAPE_pct": 10.99,
+      "RMSE_MW": 4793.98,
+      "daily_peak_MAPE_pct": 11.77,
+      "top5pct_peak_days_MAPE_pct": 17.65,
+      "alert_days_actual": 18,
+      "alert_days_caught": 4,
+      "false_alerts": 14
+    },
+    "linear": {
+      "MAE_MW": 1980.47,
+      "MAPE_pct": 6.43,
+      "RMSE_MW": 2565.07,
+      "daily_peak_MAPE_pct": 6.41,
+      "top5pct_peak_days_MAPE_pct": 9.6,
+      "alert_days_actual": 18,
+      "alert_days_caught": 2,
+      "false_alerts": 0
+    },
+    "gradient_boosting": {
+      "MAE_MW": 721.74,
+      "MAPE_pct": 2.27,
+      "RMSE_MW": 962.15,
+      "daily_peak_MAPE_pct": 2.3,
+      "top5pct_peak_days_MAPE_pct": 2.88,
+      "alert_days_actual": 18,
+      "alert_days_caught": 15,
+      "false_alerts": 3
+    }
+  },
+  "model_names": {
+    "naive_last_week": "Naive (same hour last week)",
+    "linear": "Linear regression",
+    "gradient_boosting": "Gradient boosting"
+  }
+}

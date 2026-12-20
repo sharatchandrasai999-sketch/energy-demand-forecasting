@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Predicting the Grid · An energy demand forecasting case study</title>
+  <meta name="description" content="An end-to-end analytics project: 16 years of hourly electricity demand, weather and holidays turned into a 7-day forecast with 2.3% average error. Interactive case study.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Predicting the Grid · Energy demand forecasting case study">
+  <meta property="og:description" content="145,392 hours of real grid data, SQL exploration, machine learning and a heatwave simulator, told as an interactive story.">
+  <meta property="og:url" content="https://energy-usage-forecasting-from-raw-data-to-a9u4mzn686.openbot.site/">
+  <meta property="og:image" content="https://energy-usage-forecasting-from-raw-data-to-a9u4mzn686.openbot.site/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Predicting the Grid: 145,392 hours analysed, 2.3% average forecast error, 79% less error than the simple rule">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#070b14">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top"><span class="bolt">⚡</span> Predicting the Grid</a>
+    <nav class="toplinks" aria-label="Sections">
+      <a href="#idea">Story</a><a href="#models">Model</a><a href="#simulator">Simulator</a><a href="#storms">Storms</a><a href="#impact">Impact</a>
+    </nav>
+    <a class="btn small ghost" id="cta-top" href="#solution">Results</a>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Chapters"></nav>
+
+  <!-- ============================== HERO ============================== -->
+  <section class="hero" id="top">
+    <div class="hero-bg" id="hero-chart" aria-hidden="true"></div>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="eyebrow">Data analytics case study · end to end</p>
+      <h1>Predicting <span class="grad">the Grid</span></h1>
+      <p class="lede">Can weather and the calendar tell a power grid how much electricity a region will need next week?
+        I took <b>16.6 years</b> of hourly demand from the US mid-Atlantic grid, joined it with weather and holidays,
+        and built a forecast that is off by just <b class="hl" data-k="gbMape"></b> on average.</p>
+      <div class="counters">
+        <div class="counter"><b data-count="145392">0</b><span>hours analysed</span></div>
+        <div class="counter"><b data-count="2.3" data-dp="1" data-suffix="%">0</b><span>average forecast error</span></div>
+        <div class="counter"><b data-count="79" data-suffix="%">0</b><span>less error than the simple rule</span></div>
+        <div class="counter"><b data-count="15" data-suffix="/18">0</b><span>grid-stress days caught</span></div>
+      </div>
+      <div class="hero-cta">
+        <a class="btn" href="#idea">Read the story ↓</a>
+        <a class="btn ghost" href="#simulator">Jump to the heatwave simulator</a>
+      </div>
+      <p class="hero-note">Every number and chart on this page comes from the real data and the trained model. Hover any chart to explore it.</p>
+    </div>
+    <a class="scroll-cue" href="#idea" aria-label="Scroll down"><span></span></a>
+  </section>
+
+  <main>
+    <!-- ============================== 1 IDEA ============================== -->
+    <section class="chapter" id="idea" data-title="The idea" data-n="01">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 01 · The idea</p>
+        <h2>When the region heats up, the grid strains</h2>
+        <p class="sub">Grid operators must decide days in advance how many power plants to run. Too little power means
+          emergency purchases or blackouts. Too much wastes fuel and money.</p>
+      </div>
+      <div class="split">
+        <div class="story reveal">
+          <div class="q">❓ Can weather and the calendar predict a region's electricity use accurately enough to warn about grid-stress days a week ahead?</div>
+          <h4>Why it should be predictable</h4>
+          <ul>
+            <li>Demand rises with heat (air conditioning) and cold (heating).</li>
+            <li>It follows routines: offices, factories, weekends, holidays.</li>
+            <li>So the patterns are learnable, if the data is clean.</li>
+          </ul>
+          <h4>Three goals I set before writing code</h4>
+          <ol class="goals">
+            <li><b>Beat the simple rule</b> "same as last week" by a wide margin.</li>
+            <li><b>Catch most stress days</b>, when demand nears the grid's limits.</li>
+            <li><b>Explain it in plain English</b>, so a planner can act on it.</li>
+          </ol>
+          <div class="tags"><span>Problem framing</span><span>Success metrics</span><span>Domain research</span></div>
+        </div>
+        <div class="panel reveal">
+          <div class="panel-head"><h3>The challenge in one picture</h3><p>Hottest week in the test period, starting <span data-k="hotLabel"></span>. Demand (amber) follows temperature (red) up and down every day.</p></div>
+          <div class="legend"><span><i style="background:var(--amber)"></i>Demand (GW)</span><span><i class="dash" style="--c:var(--red)"></i>Temperature (°C)</span><span><i class="dash" style="--c:#f8fafc"></i>Stress level</span></div>
+          <div id="c-hot" class="chart-box"></div>
+          <div class="tiles three">
+            <div class="tile"><b data-k="peakGw"></b><span>All-time peak</span><em data-k="peakWhen"></em></div>
+            <div class="tile"><b data-k="swing"></b><span>Daily swing</span><em>summer weekday, 4 am vs 5 pm</em></div>
+            <div class="tile"><b data-k="sens"></b><span>Per +1°C in summer</span><em>average across summer hours</em></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 2 SOURCES ============================== -->
+    <section class="chapter" id="sources" data-title="Data sources" data-n="02">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 02 · Where the data comes from</p>
+        <h2>Three free, public sources anyone can check</h2>
+        <p class="sub">No private data and no paid APIs. Anyone can rebuild every number on this page.</p>
+      </div>
+      <div class="sources">
+        <article class="src reveal">
+          <div class="src-ic">⚡</div>
+          <h3>PJM East hourly electricity demand</h3>
+          <p>Megawatts used every hour from 1 Jan 2002 to 3 Aug 2018. PJM runs the grid for all or parts of 13 US states and DC.
+            The East zone covers the Philadelphia, New Jersey, Baltimore and Washington DC area.</p>
+          <p class="muted">Public Kaggle dataset "Hourly Energy Consumption", downloaded from a public GitHub mirror.</p>
+          <div class="links"><a href="https://www.kaggle.com/datasets/robikscube/hourly-energy-consumption" target="_blank" rel="noopener">Kaggle dataset ↗</a><a href="https://github.com/panambY/Hourly_Energy_Consumption" target="_blank" rel="noopener">GitHub mirror ↗</a><a href="https://www.pjm.com" target="_blank" rel="noopener">PJM ↗</a></div>
+        </article>
+        <article class="src reveal">
+          <div class="src-ic">🌡️</div>
+          <h3>Open-Meteo historical weather</h3>
+          <p>Hourly temperature, feels-like temperature, humidity and cloud cover for 4 cities, 2002 to 2018.</p>
+          <p class="muted">Free archive API, no key needed. Blended into one regional reading, weighted by metro population.</p>
+          <div class="links"><a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">API docs ↗</a></div>
+        </article>
+        <article class="src reveal">
+          <div class="src-ic">📅</div>
+          <h3>US federal holidays</h3>
+          <p>Every federal holiday from 2002 to 2018, so the model knows when offices close.</p>
+          <p class="muted">Python "holidays" package.</p>
+          <div class="links"><a href="https://pypi.org/project/holidays/" target="_blank" rel="noopener">PyPI page ↗</a></div>
+        </article>
+      </div>
+      <div class="split rev">
+        <div class="panel reveal">
+          <div class="panel-head"><h3>Four weather stations, one regional temperature</h3><p>Bubble size = metro population. Hover a city to see its weight. Positions are drawn to scale by latitude and longitude.</p></div>
+          <div id="c-cities" class="cities"></div>
+        </div>
+        <div class="panel reveal">
+          <div class="panel-head"><h3>The pipeline</h3><p>From raw downloads to a deployed tool. Each box is a Python script you can run.</p></div>
+          <ol class="pipe">
+            <li><b>Download</b><span>demand CSV + weather API + holidays</span></li>
+            <li><b>Clean &amp; join</b><span>pandas, one row per hour</span></li>
+            <li><b>Store &amp; explore</b><span>Parquet + DuckDB SQL</span></li>
+            <li><b>Features</b><span>19 calendar, weather and memory signals</span></li>
+            <li><b>Model</b><span>scikit-learn gradient boosting</span></li>
+            <li><b>Test</b><span>time split, 11-year backtest, error analysis</span></li>
+            <li><b>Ship</b><span>interactive dashboard + this site</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 3 CLEANING ============================== -->
+    <section class="chapter" id="cleaning" data-title="Cleaning" data-n="03">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 03 · Can I trust the data?</p>
+        <h2>29 of the 30 missing hours were the clocks changing, not broken meters</h2>
+        <p class="sub">Every hour must appear exactly once, with a weather reading. Checking that turned up a neat detective story.</p>
+      </div>
+      <div class="tiles four reveal">
+        <div class="tile"><b data-k="rawRows"></b><span>Raw rows</span><em>as downloaded</em></div>
+        <div class="tile"><b data-k="dups"></b><span>Duplicate hours</span><em>merged</em></div>
+        <div class="tile"><b data-k="missing"></b><span>Missing hours</span><em>filled</em></div>
+        <div class="tile ok"><b data-k="cleanRows"></b><span>Clean hours</span><em>0 missing weather</em></div>
+      </div>
+      <div class="split">
+        <div class="story reveal">
+          <h4>What I did</h4>
+          <ul>
+            <li>Sorted the file (it wasn't in time order) and found <b data-k="dups2"></b> hours that appeared twice. All were 2 a.m. on November clock-change nights, so I averaged each pair.</li>
+            <li>Built a complete hourly calendar and found <b data-k="missing2"></b> missing hours. Each was a single hour, so I filled it with a straight line between its neighbours.</li>
+            <li>Plotted when they happened. Almost all fell on the spring "clocks go forward" night, when 2 a.m. jumps to 3 a.m. and that hour really doesn't exist.</li>
+            <li>Only one was a genuine gap in the source: midnight on 10 Dec 2010.</li>
+            <li>Checked for meter glitches (readings below half the weekly median): none found.</li>
+          </ul>
+          <div class="res">✅ 145,392 clean hours, no gaps, every hour matched to weather and holidays.</div>
+          <div class="tags"><span>pandas</span><span>Data validation</span><span>Time-series cleaning</span></div>
+        </div>
+        <div class="panel reveal">
+          <div class="panel-head"><h3>Every repaired hour, 2002 to 2018</h3><p>Click a dot to inspect it. <span class="pill amber">clock change</span> <span class="pill red">data gap</span></p></div>
+          <div id="gap-strip" class="gap-strip"></div>
+          <div class="gap-info" id="gap-info"></div>
+          <div class="legend"><span><i style="background:var(--blue)"></i>Recorded demand</span><span><i class="diamond"></i>Filled by me</span></div>
+          <div id="c-gap" class="chart-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 4 EXPLORE ============================== -->
+    <section class="chapter" id="explore" data-title="SQL exploration" data-n="04">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 04 · Exploring with SQL</p>
+        <h2>Demand is lowest at 15°C and peaks at 5 pm on summer weekdays</h2>
+        <p class="sub">I loaded the clean table into DuckDB, a fast SQL database that runs inside Python, and asked it business questions.</p>
+      </div>
+      <div class="sql reveal">
+        <div class="sql-tabs" id="sql-tabs" role="tablist"></div>
+        <div class="sql-body">
+          <div class="sql-code"><div class="code-head"><span class="dots"><i></i><i></i><i></i></span>query.sql</div><pre id="sql-code"></pre><p class="sql-answer" id="sql-answer"></p></div>
+          <div class="sql-chart"><div class="legend" id="sql-legend"></div><div id="c-sql" class="chart-box"></div></div>
+        </div>
+      </div>
+      <div class="panel reveal wide">
+        <div class="panel-head"><h3>Every week since 2002, at a glance</h3><p>Average demand for every week of every year (2018 ends in August). Summers glow red, winters show a second, smaller peak, and spring and autumn are calm. Hover any cell.</p></div>
+        <div id="c-heat" class="chart-box"></div>
+        <div class="heat-legend" id="heat-legend"></div>
+      </div>
+    </section>
+
+    <!-- ============================== 5 FEATURES ============================== -->
+    <section class="chapter" id="features" data-title="Features" data-n="05">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 05 · Teaching the model what matters</p>
+        <h2>Time of day and the last 24 hours of heat matter most</h2>
+        <p class="sub">A model can't read a timestamp or a weather report. I turned them into 19 numbers in 3 families.</p>
+      </div>
+      <div class="split">
+        <div class="story reveal">
+          <div class="fam"><b style="color:var(--blue)">Calendar</b> hour, weekday, month, day of year, weekend, holiday</div>
+          <div class="fam"><b style="color:var(--red)">Weather</b> temperature now, 24-hour and 72-hour averages (buildings store heat), the day's high, feels-like, humidity, cloud, and the gap from 15°C</div>
+          <div class="fam"><b style="color:var(--purple)">Memory</b> demand at the same hour 1 and 2 weeks earlier</div>
+          <div class="res warn">🔒 <b>No peeking.</b> I left out yesterday's demand on purpose, so the model can forecast a full week ahead without using data it wouldn't have yet.</div>
+          <h4>How I measured importance</h4>
+          <p>I scrambled one feature at a time and measured how much worse the forecast got (permutation importance). Bigger bar = the model relies on it more.</p>
+          <div class="tags"><span>Feature engineering</span><span>Leakage prevention</span><span>Permutation importance</span></div>
+        </div>
+        <div class="panel reveal">
+          <div class="panel-head"><h3>What the model leans on</h3><p>Extra error (MW) when a feature is scrambled. Filter by family:</p></div>
+          <div class="chips" id="fam-chips"></div>
+          <div id="c-imp" class="chart-box"></div>
+        </div>
+      </div>
+      <div class="panel reveal wide">
+        <div class="panel-head row"><div><h3>How one feature relates to demand</h3><p>Average demand across all 145,392 hours.</p></div><div class="chips" id="curve-chips"></div></div>
+        <div id="c-curve" class="chart-box"></div>
+      </div>
+    </section>
+
+    <!-- ============================== 6 MODELS ============================== -->
+    <section class="chapter" id="models" data-title="Model race" data-n="06">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 06 · The model race</p>
+        <h2>Machine learning cut the error from <span data-k="nvMape"></span> to <span data-k="gbMape"></span></h2>
+        <p class="sub">Three contenders, trained on 2002 to 2016, then scored on 19 months they had never seen.</p>
+      </div>
+      <div class="contenders reveal">
+        <div class="con"><i style="background:var(--grey)"></i><div><b>Naive rule</b><span>Each hour = the same hour last week. The bar to beat.</span></div><strong data-k="nvMape"></strong></div>
+        <div class="con"><i style="background:var(--blue)"></i><div><b>Linear regression</b><span>One straight-line formula over all 19 features.</span></div><strong data-k="lnMape"></strong></div>
+        <div class="con win"><i style="background:var(--amber)"></i><div><b>Gradient boosting</b><span>Hundreds of small decision trees, each fixing the last one's mistakes. Learns combos like "hot + weekday + 5 pm".</span></div><strong data-k="gbMape"></strong></div>
+      </div>
+      <div class="panel reveal wide">
+        <div class="panel-head row">
+          <div><h3>Forecast vs reality, hour by hour</h3><p>Drag through any of the test weeks, or press play.</p></div>
+          <div class="toggles" id="model-toggles"></div>
+        </div>
+        <div class="week-ctl">
+          <button class="btn small" id="race-play" aria-label="Play">▶ Play</button>
+          <input type="range" id="race-week" min="0" max="10" value="0" aria-label="Test week">
+          <span class="week-label" id="race-label"></span>
+        </div>
+        <div id="c-race" class="chart-box"></div>
+        <div class="scores" id="race-scores"></div>
+      </div>
+    </section>
+
+    <!-- ============================== 7 SIMULATOR ============================== -->
+    <section class="chapter" id="simulator" data-title="Heatwave simulator" data-n="07">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 07 · Try it: the heatwave simulator</p>
+        <h2>What happens to next week's peak if it's 3°C hotter?</h2>
+        <p class="sub">Pick a real week, shift its temperatures, and see the trained model's forecast. Every line here is real model output, computed in Python for each setting.</p>
+      </div>
+      <div class="sim reveal">
+        <div class="sim-ctl">
+          <div class="seg" id="sim-weeks" role="tablist"></div>
+          <label class="slider-lab" for="sim-off">Temperature change <b id="sim-off-lab">0°C</b></label>
+          <input type="range" id="sim-off" min="-5" max="5" step="1" value="0">
+          <div class="ticks"><span>−5°C</span><span>0</span><span>+5°C</span></div>
+          <div class="kpis">
+            <div class="kpi"><span>Forecast weekly peak</span><b id="k-peak"></b><em id="k-peak-d"></em></div>
+            <div class="kpi"><span>Grid-stress days</span><b id="k-stress"></b><em id="k-stress-d"></em></div>
+            <div class="kpi"><span>Energy this week</span><b id="k-gwh"></b><em id="k-gwh-d"></em></div>
+          </div>
+        </div>
+        <div class="sim-chart">
+          <div class="legend"><span><i style="background:var(--amber)"></i>Forecast</span><span><i style="background:rgba(245,158,11,.25)"></i>Likely range (held 75% of real hours in testing)</span><span><i style="background:#f8fafc"></i>What actually happened (real temperatures)</span><span><i class="dash" style="--c:var(--red)"></i>Stress level</span></div>
+          <div id="c-sim" class="chart-box"></div>
+          <div class="days" id="sim-days"></div>
+        </div>
+      </div>
+      <div class="callout reveal">💡 <b>An honest limit I found:</b> on the hottest week, the forecast stops rising beyond about +3°C. Tree-based models can't go past the hottest conditions they saw in training, so for record heat I'd add a physics-style temperature term or a linear "tail" model. Spotting where a model breaks is part of the job.</div>
+    </section>
+
+    <!-- ============================== 8 TESTING ============================== -->
+    <section class="chapter" id="testing" data-title="Testing" data-n="08">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 08 · Did I just get lucky?</p>
+        <h2>It held up in every one of 11 years: <span data-k="btRange"></span> error</h2>
+        <p class="sub">A good score once can be luck. I tested the model the way it would be used: always forecasting a future it has never seen.</p>
+      </div>
+      <div class="panel reveal wide">
+        <div class="panel-head"><h3>Data split by time, never shuffled</h3><p>Shuffling would let the model peek at the future. Settings were tuned on 2015 to 2016, then the "final exam" on 2017 to 2018 was taken exactly once.</p></div>
+        <div class="split-tl" id="split-tl"></div>
+      </div>
+      <div class="split">
+        <div class="panel reveal">
+          <div class="panel-head"><h3>Walk-forward backtest, 2008 to 2018</h3><p>Re-trained each year on all earlier years, then tested on that year. Lower is better.</p></div>
+          <div class="legend"><span><i style="background:var(--grey)"></i>Naive rule</span><span><i style="background:var(--amber)"></i>My model</span></div>
+          <div id="c-bt" class="chart-box"></div>
+        </div>
+        <div class="panel reveal">
+          <div class="panel-head"><h3>Where is it weakest?</h3><p>Average hourly error by temperature and by type of day, on the 2017 to 2018 test.</p></div>
+          <div id="c-errtemp" class="chart-box"></div>
+          <div id="c-errday" class="chart-box"></div>
+        </div>
+      </div>
+      <div class="callout reveal">📏 <b>Confidence band, reported honestly.</b> I added an 80% range around each forecast. Straight out of the quantile models it covered only <b data-k="rawCov"></b> of hours, so I widened it using held-out data (conformal calibration). On the 2017 to 2018 test it covers <b data-k="cov"></b>: close to the target but not quite there, and I say so.</div>
+    </section>
+
+    <!-- ============================== 9 STORMS ============================== -->
+    <section class="chapter" id="storms" data-title="Storms" data-n="09">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 09 · When reality broke from the forecast</p>
+        <h2>The model never heard of Hurricane Sandy. It noticed anyway.</h2>
+        <p class="sub">Every day from 2008 to 2018, forecast by a model that had never seen that year. Red dots are the <span data-k="unusual"></span> days more than <span data-k="unThr"></span> off (over 3 standard deviations). Nobody told it about any storm.</p>
+      </div>
+      <div class="panel reveal wide">
+        <div class="legend"><span><i style="background:#94a3b8"></i>Daily gap: actual vs forecast (%)</span><span><i class="round" style="background:var(--red)"></i>Unusual day (hover)</span></div>
+        <div id="c-storm" class="chart-box"></div>
+      </div>
+      <div class="split rev">
+        <div class="panel reveal">
+          <div class="panel-head row"><div><h3>Zoom into an event</h3><p id="zoom-sub"></p></div></div>
+          <div class="seg" id="zoom-btns"></div>
+          <div class="legend"><span><i class="dash" style="--c:var(--blue)"></i>Expected by the model</span><span><i style="background:#f8fafc"></i>What actually happened</span><span><i style="background:rgba(239,68,68,.35)"></i>The gap</span></div>
+          <div id="c-zoom" class="chart-box"></div>
+        </div>
+        <div class="story reveal">
+          <h4>The case files</h4>
+          <p class="muted">Each unusual day checked against known storms, heatwaves and holidays. Most match one; the rest are flagged as open questions.</p>
+          <div class="cases" id="cases"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 10 IMPACT ============================== -->
+    <section class="chapter" id="impact" data-title="Business impact" data-n="10">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 10 · Why it matters</p>
+        <h2><span data-k="misGb"></span> forecast wrong per year, instead of <span data-k="misNv"></span></h2>
+        <p class="sub">Every megawatt-hour forecast wrong has to be bought at the last minute or wasted as spare capacity.</p>
+      </div>
+      <div class="split">
+        <div class="panel reveal">
+          <div class="panel-head"><h3>Energy forecast wrong per year</h3><p>Sum of hourly errors over the 2017 to 2018 test, scaled to a year.</p></div>
+          <div id="c-mis" class="chart-box"></div>
+          <div class="cost">
+            <label class="slider-lab" for="cost">Illustrative cost per MWh forecast wrong <b id="cost-lab">$20</b></label>
+            <input type="range" id="cost" min="1" max="100" value="20">
+            <div class="cost-out"><div><span>vs naive rule</span><b id="save-nv"></b></div><div><span>vs linear model</span><b id="save-ln"></b></div></div>
+            <p class="fine">⚠️ An illustration based on the price you pick, not a market estimate. Real costs depend on prices and reserves.</p>
+          </div>
+        </div>
+        <div class="panel reveal">
+          <div class="panel-head"><h3>Grid-stress days in 2017 to 2018</h3><p>Days when the peak topped <span data-k="alertGw"></span> (the 95th percentile of daily peaks). Each square is one real stress day.</p></div>
+          <div class="waffles" id="waffles"></div>
+          <div class="legend"><span><i style="background:var(--green)"></i>Caught</span><span><i style="background:#334155"></i>Missed</span><span><i class="ring"></i>False alarm</span></div>
+          <div class="who">
+            <div><b>🏭 Who would use this</b><span>Grid operators scheduling plants, utilities buying power a day ahead, cities preparing for heatwaves.</span></div>
+            <div><b>📣 Peak alerts</b><span>A warning lets operators line up reserve plants and ask big customers to cut use for a few hours.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 11 SOLUTION ============================== -->
+    <section class="chapter" id="solution" data-title="Solution" data-n="11">
+      <div class="chap-head reveal">
+        <p class="kicker">Chapter 11 · The solution</p>
+        <h2>From a public CSV to a tool a grid planner can use</h2>
+      </div>
+      <div class="results reveal">
+        <div class="result"><b data-k="gbMape"></b><span>average hourly error</span><em>naive rule: <span data-k="nvMape"></span></em></div>
+        <div class="result"><b data-k="caught"></b><span>stress days caught</span><em>naive rule: <span data-k="nvCaught"></span></em></div>
+        <div class="result"><b data-k="btRange2"></b><span>error range over 11 years</span><em>walk-forward backtest</em></div>
+        <div class="result"><b data-k="unusual2"></b><span>unusual days matched to an event</span><em>storms, heat, cold snaps, holidays; <span data-k="unOpen"></span> still open</em></div>
+      </div>
+      <div class="split">
+        <div class="story reveal">
+          <h4>What the finished product does</h4>
+          <ul class="ticks-list">
+            <li><b>7-day forecast</b> with a confidence band and a flag on likely grid-stress days.</li>
+            <li><b>Heatwave simulator</b> to test "what if it's 3°C hotter?"</li>
+            <li><b>Storm detector</b> listing days the grid behaved unusually, with the likely reason.</li>
+            <li><b>Business view</b> turning forecast error into energy and illustrative cost.</li>
+          </ul>
+          <h4>What I'd do next</h4>
+          <ul>
+            <li>Feed in live weather forecasts instead of recorded weather (real forecasts add their own error).</li>
+            <li>Add a temperature "tail" model for record heat (see Chapter 07).</li>
+            <li>Add an AI analyst that answers planners' questions in plain English.</li>
+          </ul>
+        </div>
+        <div class="panel reveal">
+          <div class="panel-head"><h3>Skills this project shows</h3></div>
+          <div class="skills">
+            <span>Python</span><span>pandas</span><span>SQL</span><span>DuckDB</span><span>Data cleaning</span><span>Data validation</span><span>Exploratory analysis</span><span>Feature engineering</span><span>scikit-learn</span><span>Gradient boosting</span><span>Time-series validation</span><span>Backtesting</span><span>Conformal prediction</span><span>Anomaly detection</span><span>Data visualisation</span><span>Streamlit</span><span>Plotly</span><span>HTML/CSS/JS</span><span>Storytelling</span><span>Business impact</span>
+          </div>
+          <div class="cta" id="cta">
+            <a class="btn" id="link-app" href="#" target="_blank" rel="noopener" hidden>Open the live dashboard ↗</a>
+            <a class="btn ghost" id="link-gh" href="#" target="_blank" rel="noopener" hidden>View the code on GitHub ↗</a>
+            <a class="btn ghost" href="#top">Back to top ↑</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><b>⚡ Predicting the Grid</b> · An end-to-end analytics project.</p>
+    <p class="muted">Data: PJM East hourly load via Kaggle (robikscube), Open-Meteo historical weather, and the Python "holidays" package. Charts are hand-built SVG, no tracking, no cookies.</p>
+  </footer>
+
+  <noscript><p class="nojs">This interactive story needs JavaScript to draw its charts.</p></noscript>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
